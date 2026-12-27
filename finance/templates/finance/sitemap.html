@@ -1,0 +1,22 @@
+{% extends 'finance/base.html' %}
+{% block title %}Карта сайта{% endblock %}
+{% block content %}
+<h1>Карта сайта</h1>
+<div class="grid two">
+  <section class="card"><h3>Публичные страницы</h3><ul>
+    <li><a href="{% url 'home' %}">Главная</a></li>
+    {% for p in pages %}<li><a href="{% url 'page' p.slug %}">{{ p.title }}</a></li>{% endfor %}
+    <li><a href="{% url 'contacts' %}">Контакты</a></li>
+    <li><a href="{% url 'login' %}">Вход</a></li></ul></section>
+  <section class="card"><h3>Кабинет (после входа)</h3><ul>
+    <li><a href="{% url 'cabinet' %}">Обзор</a></li>
+    <li><a href="{% url 'payments' %}">Платежи</a></li>
+    <li><a href="{% url 'odds' %}">Отчёт о движении денежных средств</a></li>
+    <li><a href="{% url 'planfact' %}">План и факт</a></li>
+    <li><a href="{% url 'forecast' %}">Прогноз</a></li>
+    <li><a href="{% url 'indicators' %}">Показатели достаточности</a></li>
+    <li><a href="{% url 'calendar' %}">Платёжный календарь</a></li>
+    <li><a href="{% url 'abc' %}">ABC-анализ контрагентов</a></li>
+    <li><a href="{% url 'profile' %}">Профиль</a></li></ul></section>
+</div>
+{% endblock %}
