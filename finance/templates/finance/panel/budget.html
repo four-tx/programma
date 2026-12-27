@@ -1,0 +1,17 @@
+{% extends 'finance/base.html' %}
+{% block title %}Бюджет{% endblock %}
+{% block content %}
+<h1>Бюджет движения денежных средств</h1>
+<form method="get" class="filter card"><p><label for="y">Год</label>
+  <select class="field" id="y" name="year">{% for y in years %}<option value="{{ y }}" {% if y == year %}selected{% endif %}>{{ y }}</option>{% endfor %}</select></p>
+  <p><button class="btn" type="submit">Открыть</button></p></form>
+<form method="post" action="?year={{ year }}">{% csrf_token %}
+  <p class="note">Суммы в рублях за месяц, положительные. Пустая ячейка не меняет значение.</p>
+  <div class="table-wrap"><table>
+    <tr><th>Статья</th>{% for m in months %}<th class="num">{{ m }}</th>{% endfor %}</tr>
+    {% for r in rows %}<tr><td>{{ r.article.name }}<br><span class="badge">{{ r.article.get_direction_display }}</span></td>
+      {% for c in r.cells %}<td><input class="cellfield" type="text" inputmode="decimal" name="{{ c.name }}" value="{{ c.value|default_if_none:'' }}" aria-label="{{ r.article.name }}, {{ forloop.counter }}"></td>{% endfor %}</tr>{% endfor %}
+  </table></div>
+  <div class="actions"><button class="btn" type="submit">Сохранить бюджет</button></div>
+</form>
+{% endblock %}
