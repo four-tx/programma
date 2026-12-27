@@ -1,0 +1,9 @@
+{% extends 'finance/base.html' %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<h1>{{ title }}</h1>
+<form method="post" class="stack card" style="max-width:640px" novalidate>
+  {% csrf_token %}{{ form.as_p }}
+  <div class="actions"><button class="btn" type="submit">Сохранить</button><a class="btn ghost" href="{{ back }}">Отмена</a></div>
+</form>
+{% endblock %}

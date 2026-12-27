@@ -1,0 +1,21 @@
+{% extends 'finance/base.html' %}
+{% block title %}Загрузка платежей{% endblock %}
+{% block content %}
+<h1>Загрузка платежей из файла</h1>
+<div class="card prose">
+  <p>Загрузите выгрузку из банка или учётной системы в формате CSV (разделитель «;» или «,») либо XLSX.
+     Обязательные столбцы: <b>Дата, Счёт, Статья, Сумма</b>; необязательные: Контрагент, Комментарий, Статус («факт» или «план»).
+     Сумма указывается положительным числом, направление определяет статья.</p>
+  <p><a href="?template=1">Скачать шаблон файла</a></p>
+</div>
+<form method="post" enctype="multipart/form-data" class="stack card" style="max-width:640px">
+  {% csrf_token %}{{ form.as_p }}<button class="btn" type="submit">Загрузить</button>
+</form>
+<h2>Последние загрузки</h2>
+<div class="table-wrap"><table>
+  <tr><th>Дата</th><th>Пользователь</th><th>Файл</th><th class="num">Принято</th><th class="num">Отклонено</th></tr>
+  {% for b in batches %}<tr><td>{{ b.created_at|date:"d.m.Y H:i" }}</td><td>{{ b.user|default:"—" }}</td><td>{{ b.file.name }}</td><td class="num">{{ b.rows_ok }}</td><td class="num">{{ b.rows_error }}</td></tr>
+    {% if b.errors %}<tr><td colspan="5"><pre class="note" style="margin:0;white-space:pre-wrap">{{ b.errors }}</pre></td></tr>{% endif %}
+  {% empty %}<tr><td colspan="5">Загрузок ещё не было.</td></tr>{% endfor %}
+</table></div>
+{% endblock %}
