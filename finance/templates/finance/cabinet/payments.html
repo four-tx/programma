@@ -1,0 +1,21 @@
+{% extends 'finance/base.html' %}{% load finance_extras %}
+{% block title %}Платежи{% endblock %}
+{% block content %}
+<h1>Платежи</h1>
+<form method="get" class="filter card">{{ form.as_p }}<p><button class="btn" type="submit">Применить</button></p></form>
+<div class="actions">
+  {% if can_edit %}<a class="btn" href="{% url 'payment_new' %}">Добавить платёж</a>{% endif %}
+  <a class="btn ghost" href="?{% if query %}{{ query }}&amp;{% endif %}export=xlsx">Выгрузить в Excel</a>
+  <span class="note">Поступления: {{ total.inflow|money }} руб. · Платежи: {{ total.outflow|money }} руб. (по выбранным строкам)</span>
+</div>
+<div class="table-wrap"><table>
+  <tr><th>Дата</th><th>Статья</th><th>Контрагент</th><th>Назначение</th><th class="num">Сумма, руб.</th><th>Статус</th>{% if can_edit %}<th></th>{% endif %}</tr>
+  {% for p in page_obj %}
+  <tr><td>{{ p.date|date:"d.m.Y" }}</td><td>{{ p.article.name }}</td><td>{{ p.counterparty|default:"—" }}</td><td>{{ p.comment }}</td>
+    <td class="num {% if p.article.direction == 'in' %}pos{% else %}neg{% endif %}">{% if p.article.direction == 'out' %}−{% endif %}{{ p.amount|money }}</td>
+    <td><span class="badge {{ p.status }}">{{ p.get_status_display }}</span></td>
+    {% if can_edit %}<td><a href="{% url 'payment_edit' p.pk %}">Изменить</a> · <a href="{% url 'payment_delete' p.pk %}">Удалить</a></td>{% endif %}</tr>
+  {% empty %}<tr><td colspan="7">Платежей по выбранным условиям нет.</td></tr>{% endfor %}
+</table></div>
+{% include 'finance/_pager.html' %}
+{% endblock %}

@@ -1,0 +1,28 @@
+{% extends 'finance/base.html' %}{% load static finance_extras %}
+{% block title %}План и факт{% endblock %}
+{% block content %}
+<h1>План и факт</h1>
+<form method="get" class="filter card">
+  <p><label for="year">Год</label><select class="field" name="year" id="year">{% for y in years %}<option value="{{ y }}" {% if y == year %}selected{% endif %}>{{ y }}</option>{% endfor %}</select></p>
+  <p><label for="month">По месяц включительно</label><select class="field" name="month" id="month">{% for n, name in months %}<option value="{{ n }}" {% if n == month %}selected{% endif %}>{{ name }}</option>{% endfor %}</select></p>
+  <p><button class="btn" type="submit">Показать</button></p>
+</form>
+<div class="actions"><a class="btn ghost" href="?year={{ year }}&amp;month={{ month }}&amp;export=xlsx">Выгрузить в Excel</a><span class="note">{{ title }}</span></div>
+<div class="card"><div class="chart-box"><canvas id="chart-planfact" role="img" aria-label="Чистый поток: план и факт по видам деятельности"></canvas></div></div>
+<h2>Сопоставление по статьям</h2>
+<div class="table-wrap"><table>
+  <tr><th>Статья</th><th class="num">План, руб.</th><th class="num">Факт, руб.</th><th class="num">Отклонение, руб.</th><th class="num">Отклонение, %</th></tr>
+  {% for s in report.sections %}
+    <tr class="section"><td colspan="5">{{ s.activity.name }}</td></tr>
+    {% for r in s.rows %}<tr class="indent"><td>{{ r.article.name }} <span class="badge">{{ r.article.get_direction_display }}</span></td>
+      <td class="num">{{ r.plan|money }}</td><td class="num">{{ r.fact|money }}</td>
+      <td class="num {% if r.bad %}neg{% else %}pos{% endif %}">{{ r.deviation|money }}</td>
+      <td class="num {% if r.bad %}neg{% else %}pos{% endif %}">{{ r.percent|percent }}</td></tr>{% endfor %}
+    <tr class="total"><td>Чистый поток</td><td class="num">{{ s.plan|money }}</td><td class="num">{{ s.fact|money }}</td><td class="num {{ s.deviation|tone }}">{{ s.deviation|money }}</td><td></td></tr>
+  {% endfor %}
+  <tr class="total"><td>Итого по предприятию</td><td class="num">{{ report.net_plan|money }}</td><td class="num">{{ report.net_fact|money }}</td><td class="num {{ report.net_deviation|tone }}">{{ report.net_deviation|money }}</td><td></td></tr>
+</table></div>
+<p class="note">Красным выделено неблагоприятное отклонение: недобор поступлений или превышение платежей над планом.</p>
+{{ chart|json_script:"data-planfact" }}
+{% endblock %}
+{% block scripts %}<script src="{% static 'finance/js/chart.umd.js' %}"></script><script src="{% static 'finance/js/charts.js' %}"></script>{% endblock %}
