@@ -1,0 +1,23 @@
+{% extends 'finance/base.html' %}{% load static finance_extras %}
+{% block title %}Показатели{% endblock %}
+{% block content %}
+<h1>Показатели достаточности денежных средств</h1>
+<form method="get" class="filter card">{{ form.as_p }}<p><button class="btn" type="submit">Рассчитать</button></p></form>
+{% if form.non_field_errors %}<div class="alert bad">{{ form.non_field_errors }}</div>{% endif %}
+{% if rows %}
+<p class="note">Коэффициент покрытия — поступления, делённые на платежи. Запас в днях — остаток на конец месяца, делённый на среднедневные платежи.</p>
+<div class="grid two">
+  <section><h2>Коэффициент покрытия</h2><div class="card"><div class="chart-box"><canvas id="chart-coverage" role="img" aria-label="Коэффициент покрытия платежей поступлениями"></canvas></div></div></section>
+  <section><h2>Запас денежных средств, дней</h2><div class="card"><div class="chart-box"><canvas id="chart-days" role="img" aria-label="Запас денежных средств в днях"></canvas></div></div></section>
+</div>
+<h2>Таблица показателей</h2>
+<div class="table-wrap"><table>
+  <tr><th>Месяц</th><th class="num">Поступления, руб.</th><th class="num">Платежи, руб.</th><th class="num">Чистый поток, руб.</th><th class="num">Покрытие</th><th class="num">Доля текущей деятельности, %</th><th class="num">Запас, дн.</th></tr>
+  {% for r in rows %}<tr><td>{{ r.label }}</td><td class="num">{{ r.inflow|money }}</td><td class="num">{{ r.outflow|money }}</td>
+    <td class="num {{ r.net|tone }}">{{ r.net|money }}</td><td class="num {% if r.coverage and r.coverage < 1 %}neg{% endif %}">{{ r.coverage|floatformat:2|default:"—" }}</td>
+    <td class="num">{{ r.operating_share|floatformat:1|default:"—" }}</td><td class="num {% if r.days_cash and r.days_cash < 15 %}neg{% endif %}">{{ r.days_cash|floatformat:0|default:"—" }}</td></tr>{% endfor %}
+</table></div>
+{{ chart|json_script:"data-indicators" }}
+{% endif %}
+{% endblock %}
+{% block scripts %}{% if rows %}<script src="{% static 'finance/js/chart.umd.js' %}"></script><script src="{% static 'finance/js/charts.js' %}"></script>{% endif %}{% endblock %}

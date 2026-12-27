@@ -1,0 +1,31 @@
+{% extends 'finance/base.html' %}{% load static finance_extras %}
+{% block title %}ОДДС{% endblock %}
+{% block content %}
+<h1>Отчёт о движении денежных средств</h1>
+<form method="get" class="filter card">{{ form.as_p }}<p><button class="btn" type="submit">Сформировать</button></p></form>
+{% if form.non_field_errors %}<div class="alert bad">{{ form.non_field_errors }}</div>{% endif %}
+{% if odds %}
+<div class="actions">
+  <a class="btn ghost" href="?{{ query }}&amp;export=xlsx">Выгрузить в Excel</a>
+  <a class="btn ghost" href="?{{ query }}&amp;export=docx">Выгрузить в Word</a>
+  <span class="note">{{ title }}. Суммы в рублях.</span>
+</div>
+<div class="card"><div class="chart-box"><canvas id="chart-odds" role="img" aria-label="Чистый поток и остаток по месяцам"></canvas></div></div>
+<h2>Таблица ОДДС</h2>
+<div class="table-wrap"><table>
+  <tr><th>Показатель</th>{% for l in odds.labels %}<th class="num">{{ l }}</th>{% endfor %}<th class="num">Итого</th></tr>
+  <tr class="total"><td>Остаток на начало</td>{% for v in odds.opening %}<td class="num">{{ v|money }}</td>{% endfor %}<td class="num">{{ odds.opening.0|money }}</td></tr>
+  {% for s in odds.sections %}
+    <tr class="section"><td colspan="{{ odds.labels|length|add:2 }}">{{ s.activity.name }}</td></tr>
+    {% for b in s.blocks %}{% for r in b.rows %}
+      <tr class="indent"><td>{{ b.title }}: {{ r.article.name }}</td>{% for v in r.values %}<td class="num">{{ v|money }}</td>{% endfor %}<td class="num">{{ r.total|money }}</td></tr>
+    {% endfor %}{% endfor %}
+    <tr class="total"><td>Чистый поток</td>{% for v in s.net %}<td class="num {{ v|tone }}">{{ v|money }}</td>{% endfor %}<td class="num {{ s.net_total|tone }}">{{ s.net_total|money }}</td></tr>
+  {% endfor %}
+  <tr class="total"><td>Чистый денежный поток</td>{% for v in odds.net %}<td class="num {{ v|tone }}">{{ v|money }}</td>{% endfor %}<td class="num {{ odds.net_total|tone }}">{{ odds.net_total|money }}</td></tr>
+  <tr class="total"><td>Остаток на конец</td>{% for v in odds.closing %}<td class="num">{{ v|money }}</td>{% endfor %}<td class="num">{{ odds.closing|last|money }}</td></tr>
+</table></div>
+{{ chart|json_script:"data-odds" }}
+{% endif %}
+{% endblock %}
+{% block scripts %}{% if odds %}<script src="{% static 'finance/js/chart.umd.js' %}"></script><script src="{% static 'finance/js/charts.js' %}"></script>{% endif %}{% endblock %}
