@@ -1,0 +1,18 @@
+{% extends 'finance/base.html' %}
+{% block title %}Панель администратора{% endblock %}
+{% block content %}
+<h1>Панель администратора</h1>
+<div class="grid kpi">{% for name, n in counts %}<div class="card"><div class="kpi-label">{{ name }}</div><div class="kpi-value">{{ n }}</div></div>{% endfor %}</div>
+<h2>Управление</h2>
+<div class="card"><ul>
+  <li><a href="{% url 'users' %}">Пользователи и роли</a></li>
+  {% for key, cfg in sections.items %}<li><a href="{% url 'crud_list' key %}">{{ cfg.title }}</a></li>{% endfor %}
+  <li><a href="{% url 'budget' %}">Бюджет по месяцам</a></li>
+  <li><a href="{% url 'batches' %}">Загрузки платежей</a></li>
+  <li><a href="{% url 'feedback_list' %}">Обращения</a></li>
+  <li><a href="{% url 'reconcile' %}">Сверка с бухгалтерской отчётностью</a></li>
+  <li><a href="{% url 'audit' %}">Журнал действий</a></li></ul></div>
+<h2>Последние действия</h2>
+<div class="table-wrap"><table><tr><th>Время</th><th>Пользователь</th><th>Действие</th><th>Подробности</th></tr>
+  {% for e in log %}<tr><td>{{ e.created_at|date:"d.m.Y H:i" }}</td><td>{{ e.user|default:"—" }}</td><td>{{ e.action }}</td><td>{{ e.details }}</td></tr>{% endfor %}</table></div>
+{% endblock %}
