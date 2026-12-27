@@ -1,0 +1,10 @@
+{% extends 'finance/base.html' %}
+{% block title %}Обращения{% endblock %}
+{% block content %}
+<h1>Обращения пользователей</h1>
+{% for f in items %}<article class="card" style="margin-bottom:.8rem">
+  <h3>{{ f.subject }} <span class="badge">{% if f.is_processed %}обработано{% else %}новое{% endif %}</span></h3>
+  <p class="note">{{ f.name }}, {{ f.email }} · {{ f.created_at|date:"d.m.Y H:i" }}</p><p>{{ f.message|linebreaksbr }}</p>
+  <form method="post">{% csrf_token %}<input type="hidden" name="id" value="{{ f.pk }}"><button class="btn ghost small" type="submit">{% if f.is_processed %}Вернуть в новые{% else %}Отметить обработанным{% endif %}</button></form>
+</article>{% empty %}<p>Обращений нет.</p>{% endfor %}
+{% endblock %}
