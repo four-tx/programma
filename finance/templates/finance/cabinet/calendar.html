@@ -1,0 +1,27 @@
+{% extends 'finance/base.html' %}{% load finance_extras %}
+{% block title %}Платёжный календарь{% endblock %}
+{% block content %}
+<h1>Платёжный календарь: {{ label }}</h1>
+<div class="actions">
+  <a class="btn ghost small" href="?year={{ prev.year }}&amp;month={{ prev.month }}">← {{ prev|date:"F Y" }}</a>
+  <a class="btn ghost small" href="?year={{ next.year }}&amp;month={{ next.month }}">{{ next|date:"F Y" }} →</a>
+  <span class="note">
+    {% if data.status == 'plan' %}Показаны запланированные платежи (статус «План»).{% else %}Показаны фактические платежи.{% endif %}
+    Поступления: {{ data.total_in|money }} руб., платежи: {{ data.total_out|money }} руб.
+  </span>
+</div>
+<div class="table-wrap"><table class="calendar">
+  <tr>{% for d in weekdays %}<th>{{ d }}</th>{% endfor %}</tr>
+  {% for week in data.weeks %}<tr>
+    {% for day in week %}<td class="{% if not day.in_month %}outside{% endif %}">
+      <div class="daynum">{{ day.date.day }}</div>
+      {% for p in day.items %}
+        <div class="item {{ p.article.direction }}" title="{{ p.article.name }}">
+          {{ p.article.name|truncatechars:26 }}<br>{% if p.article.direction == 'out' %}−{% endif %}{{ p.amount|money }}
+        </div>
+      {% endfor %}
+    </td>{% endfor %}
+  </tr>{% endfor %}
+</table></div>
+<p class="note">В прогноз остатка платежи со статусом «План» попадают автоматически. Добавить плановый платёж можно в разделе «Платежи».</p>
+{% endblock %}

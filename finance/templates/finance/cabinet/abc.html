@@ -1,0 +1,35 @@
+{% extends 'finance/base.html' %}{% load static finance_extras %}
+{% block title %}ABC-анализ контрагентов{% endblock %}
+{% block content %}
+<h1>ABC-анализ контрагентов</h1>
+<form method="get" class="filter card">
+  {{ form.as_p }}
+  <p><label for="dir">Анализируем</label>
+    <select class="field" id="dir" name="direction">
+      <option value="in" {% if direction == 'in' %}selected{% endif %}>Покупателей (поступления)</option>
+      <option value="out" {% if direction == 'out' %}selected{% endif %}>Поставщиков и прочие платежи</option>
+    </select></p>
+  <p><button class="btn" type="submit">Рассчитать</button></p>
+</form>
+{% if form.non_field_errors %}<div class="alert bad">{{ form.non_field_errors }}</div>{% endif %}
+{% if report %}
+  {% if not report.items %}<div class="alert">За выбранный период операций с контрагентами нет.</div>{% else %}
+  <p class="note">Группа A — контрагенты, дающие первые 80 % оборота, B — следующие 15 %, C — оставшиеся 5 %. Оборот за период: {{ report.total|money }} руб.</p>
+  <div class="grid three">
+    {% for g in report.summary %}<div class="card"><div class="kpi-label">Группа {{ g.group }}</div>
+      <div class="kpi-value">{{ g.count }}</div><div class="kpi-note">контрагентов · {{ g.share|floatformat:1 }} % оборота</div></div>{% endfor %}
+  </div>
+  <h2>Диаграмма Парето (15 крупнейших)</h2>
+  <div class="card"><div class="chart-box tall"><canvas id="chart-abc" role="img" aria-label="Доля оборота и накопленная доля контрагентов"></canvas></div></div>
+  <h2>Контрагенты</h2>
+  <div class="table-wrap"><table>
+    <tr><th>№</th><th>Контрагент</th><th class="num">Оборот, руб.</th><th class="num">Доля, %</th><th class="num">Накопленная доля, %</th><th>Группа</th></tr>
+    {% for i in report.items %}<tr><td>{{ forloop.counter }}</td><td><a href="{% url 'counterparty' i.id %}">{{ i.name }}</a></td>
+      <td class="num">{{ i.total|money }}</td><td class="num">{{ i.share|floatformat:1 }}</td><td class="num">{{ i.cumulative|floatformat:1 }}</td>
+      <td><span class="badge">{{ i.group }}</span></td></tr>{% endfor %}
+  </table></div>
+  {{ chart|json_script:"data-abc" }}
+  {% endif %}
+{% endif %}
+{% endblock %}
+{% block scripts %}{% if chart %}<script src="{% static 'finance/js/chart.umd.js' %}"></script><script src="{% static 'finance/js/charts.js' %}"></script>{% endif %}{% endblock %}
