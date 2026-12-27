@@ -1,0 +1,8 @@
+{% extends 'finance/base.html' %}
+{% block title %}Загрузки{% endblock %}
+{% block content %}
+<h1>Загрузки платежей</h1>
+<div class="table-wrap"><table><tr><th>№</th><th>Дата</th><th>Пользователь</th><th>Файл</th><th class="num">Принято</th><th class="num">Отклонено</th></tr>
+  {% for b in batches %}<tr><td>{{ b.pk }}</td><td>{{ b.created_at|date:"d.m.Y H:i" }}</td><td>{{ b.user|default:"—" }}</td><td>{{ b.file.name }}</td><td class="num">{{ b.rows_ok }}</td><td class="num">{{ b.rows_error }}</td></tr>
+  {% empty %}<tr><td colspan="6">Загрузок нет.</td></tr>{% endfor %}</table></div>
+{% endblock %}
