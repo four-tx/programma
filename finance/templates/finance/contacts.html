@@ -1,0 +1,10 @@
+{% extends 'finance/base.html' %}
+{% block title %}Контакты{% endblock %}
+{% block content %}
+<h1>Контакты и обратная связь</h1>
+<p class="note">Форма отправляет обращение в журнал, который просматривает администратор системы.</p>
+<form method="post" class="stack card" novalidate>
+  {% csrf_token %}{{ form.as_p }}
+  <button class="btn" type="submit">Отправить</button>
+</form>
+{% endblock %}
