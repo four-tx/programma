@@ -1,0 +1,10 @@
+{% extends 'finance/base.html' %}
+{% block title %}Профиль{% endblock %}
+{% block content %}
+<h1>Профиль пользователя</h1>
+<div class="card" style="max-width:640px">
+  <p><b>Логин:</b> {{ user.username }}<br><b>Роль:</b> {{ role_label }}<br><b>Электронная почта:</b> {{ user.email|default:"не указана" }}</p>
+  <form method="post" class="stack">{% csrf_token %}{{ form.as_p }}
+    <div class="actions"><button class="btn" type="submit">Сохранить</button><a class="btn ghost" href="{% url 'password' %}">Сменить пароль</a></div></form>
+</div>
+{% endblock %}
