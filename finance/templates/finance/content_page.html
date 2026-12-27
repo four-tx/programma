@@ -1,0 +1,9 @@
+{% extends 'finance/base.html' %}
+{% block title %}{{ item.title }}{% endblock %}
+{% block content %}
+<article class="prose">
+  <h1>{{ item.title }}</h1>
+  {% for para in item.paragraphs %}<p>{{ para }}</p>{% endfor %}
+  <p class="note">Страница обновлена {{ item.updated_at|date:"d.m.Y" }}.</p>
+</article>
+{% endblock %}
