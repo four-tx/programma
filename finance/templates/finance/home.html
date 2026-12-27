@@ -1,0 +1,26 @@
+{% extends 'finance/base.html' %}
+{% block title %}Главная{% endblock %}
+{% block content %}
+<section class="hero">
+  <h1>Визуальная аналитика денежных потоков</h1>
+  <p>Приложение собирает платежи коммерческого предприятия, формирует отчёт о движении денежных средств
+     по видам деятельности, сравнивает план с фактом и показывает, когда на счетах может не хватить денег.</p>
+  <div class="actions">
+    {% if user.is_authenticated %}<a class="btn" href="{% url 'cabinet' %}">Перейти в кабинет</a>
+    {% else %}<a class="btn" href="{% url 'login' %}">Войти в систему</a>{% endif %}
+    <a class="btn ghost" href="{% url 'page' 'features' %}">Возможности</a>
+  </div>
+</section>
+<div class="grid three">
+  <article class="card"><h3>ОДДС по месяцам</h3>
+    <p>Поступления и платежи по текущей, инвестиционной и финансовой деятельности с остатками на начало и конец месяца.</p></article>
+  <article class="card"><h3>План и факт</h3>
+    <p>Бюджет по статьям сравнивается с фактом; неблагоприятные отклонения выделяются в таблице.</p></article>
+  <article class="card"><h3>Прогноз кассовых разрывов</h3>
+    <p>Остаток рассчитывается на несколько месяцев вперёд по трём сценариям: базовому, оптимистичному и стрессовому.</p></article>
+</div>
+<h2>Разделы сайта</h2>
+<div class="grid three">
+  {% for p in pages %}<article class="card"><h3><a href="{% url 'page' p.slug %}">{{ p.title }}</a></h3><p class="note">{{ p.summary }}</p></article>{% endfor %}
+</div>
+{% endblock %}
