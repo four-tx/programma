@@ -1,0 +1,18 @@
+{% extends 'finance/base.html' %}{% load finance_extras %}
+{% block title %}Сверка с отчётностью{% endblock %}
+{% block content %}
+<h1>Сверка данных системы с бухгалтерской отчётностью</h1>
+<p class="note">Организация: {{ org.name }}, ИНН {{ org.inn }}. Годовые суммы системы сравниваются со строками отчёта о движении денежных средств (форма 0710005). Суммы в рублях.</p>
+{% for r in reports %}
+<h2>{{ r.year }} год {% if r.ok %}<span class="badge">сходится</span>{% else %}<span class="badge plan">есть расхождения</span>{% endif %}</h2>
+<div class="table-wrap"><table>
+  <tr><th>Строка</th><th>Показатель</th><th class="num">В отчётности, руб.</th><th class="num">В системе, руб.</th><th class="num">Разница, руб.</th></tr>
+  {% for row in r.rows %}<tr><td>{{ row.code }}</td><td>{{ row.name }}</td><td class="num">{{ row.reported|money }}</td><td class="num">{{ row.system|money }}</td>
+    <td class="num {% if row.diff != 0 %}neg{% endif %}">{{ row.diff|money }}</td></tr>{% endfor %}
+  <tr class="total"><td>4500</td><td>Остаток денежных средств на конец года</td><td class="num">{{ r.closing_reported|money }}</td><td class="num">{{ r.closing_system|money }}</td>
+    <td class="num {% if r.closing_diff != 0 %}neg{% endif %}">{{ r.closing_diff|money }}</td></tr>
+</table></div>
+{% endfor %}
+<h2>Источники</h2>
+<ul>{% for s in sources %}<li>{{ s }}</li>{% endfor %}</ul>
+{% endblock %}
