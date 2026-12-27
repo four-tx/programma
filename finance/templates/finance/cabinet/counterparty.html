@@ -1,0 +1,21 @@
+{% extends 'finance/base.html' %}{% load static finance_extras %}
+{% block title %}{{ party.name }}{% endblock %}
+{% block content %}
+<h1>{{ party.name }}</h1>
+<p class="note">{{ party.get_kind_display }}{% if party.inn %} · ИНН {{ party.inn }}{% endif %}. Данные модельные.</p>
+<div class="grid kpi">
+  <div class="card"><div class="kpi-label">Поступило за всё время</div><div class="kpi-value pos">{{ totals.inflow|money }}</div><div class="kpi-note">руб.</div></div>
+  <div class="card"><div class="kpi-label">Выплачено за всё время</div><div class="kpi-value neg">{{ totals.outflow|money }}</div><div class="kpi-note">руб.</div></div>
+</div>
+<h2>Оборот за 12 месяцев</h2>
+<div class="card"><div class="chart-box"><canvas id="chart-party" role="img" aria-label="Оборот по контрагенту по месяцам"></canvas></div></div>
+<h2>Последние операции</h2>
+<div class="table-wrap"><table>
+  <tr><th>Дата</th><th>Статья</th><th>Назначение</th><th class="num">Сумма, руб.</th></tr>
+  {% for p in recent %}<tr><td>{{ p.date|date:"d.m.Y" }}</td><td>{{ p.article.name }}</td><td>{{ p.comment }}</td>
+    <td class="num {% if p.article.direction == 'in' %}pos{% else %}neg{% endif %}">{{ p.amount|money }}</td></tr>
+  {% empty %}<tr><td colspan="4">Операций нет.</td></tr>{% endfor %}
+</table></div>
+{{ chart|json_script:"data-party" }}
+{% endblock %}
+{% block scripts %}<script src="{% static 'finance/js/chart.umd.js' %}"></script><script src="{% static 'finance/js/charts.js' %}"></script>{% endblock %}
