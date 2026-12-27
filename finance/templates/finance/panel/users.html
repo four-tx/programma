@@ -1,0 +1,11 @@
+{% extends 'finance/base.html' %}
+{% block title %}Пользователи{% endblock %}
+{% block content %}
+<h1>Пользователи и роли</h1>
+<div class="actions"><a class="btn" href="{% url 'user_new' %}">Добавить пользователя</a></div>
+<div class="table-wrap"><table>
+  <tr><th>Логин</th><th>ФИО</th><th>Роль</th><th>Почта</th><th>Активен</th><th></th></tr>
+  {% for u in users %}<tr><td>{{ u.username }}</td><td>{{ u.get_full_name|default:"—" }}</td><td>{{ u.profile.get_role_display }}</td>
+    <td>{{ u.email|default:"—" }}</td><td>{% if u.is_active %}да{% else %}нет{% endif %}</td><td><a href="{% url 'user_edit' u.pk %}">Изменить</a></td></tr>{% endfor %}
+</table></div>
+{% endblock %}
