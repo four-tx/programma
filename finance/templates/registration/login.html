@@ -1,0 +1,10 @@
+{% extends 'finance/base.html' %}
+{% block title %}Вход{% endblock %}
+{% block content %}
+<h1>Вход в систему</h1>
+<form method="post" class="stack card" style="max-width:520px">
+  {% csrf_token %}{{ form.as_p }}
+  <button class="btn" type="submit">Войти</button>
+</form>
+<p class="note">Учётные записи создаёт администратор. Данные для проверки приведены в отчёте и в файле README.</p>
+{% endblock %}
