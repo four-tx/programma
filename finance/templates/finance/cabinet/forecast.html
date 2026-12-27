@@ -1,0 +1,32 @@
+{% extends 'finance/base.html' %}{% load static finance_extras %}
+{% block title %}Прогноз{% endblock %}
+{% block content %}
+<h1>Прогноз остатка и кассовых разрывов</h1>
+{% if not results %}
+  <div class="alert">Для прогноза нужны фактические платежи и хотя бы один сценарий.</div>
+{% else %}
+<p class="note">Базовый уровень — среднее за последние три месяца факта (до {{ selected.last_month|date:"F Y" }}). К нему применяется изменение сценария, затем добавляются платежи со статусом «План».</p>
+<div class="grid three">
+  {% for r in results %}<div class="card"><div class="kpi-label">{{ r.scenario.name }}</div>
+    <div class="kpi-value {{ r.min_balance|tone }}">{{ r.min_balance|money }}</div>
+    <div class="kpi-note">минимальный остаток за {{ r.scenario.horizon }} мес.</div>
+    {% if r.gaps %}<div class="kpi-note neg">Кассовых разрывов: {{ r.gaps|length }}</div>{% else %}<div class="kpi-note pos">Разрывов нет</div>{% endif %}</div>{% endfor %}
+</div>
+<h2>Остаток на конец месяца по сценариям</h2>
+<div class="card"><div class="chart-box tall"><canvas id="chart-forecast" role="img" aria-label="Прогноз остатка по сценариям"></canvas></div></div>
+<h2>Расчёт по сценарию</h2>
+<form method="get" class="filter card"><p><label for="sc">Сценарий</label>
+  <select class="field" id="sc" name="scenario">{% for r in results %}<option value="{{ r.scenario.pk }}" {% if r.scenario == selected.scenario %}selected{% endif %}>{{ r.scenario.name }}</option>{% endfor %}</select></p>
+  <p><button class="btn" type="submit">Показать</button></p></form>
+<p class="note">{{ selected.scenario.description }} Поступления {{ selected.scenario.inflow_change|percent }}, платежи {{ selected.scenario.outflow_change|percent }}.</p>
+<div class="table-wrap"><table>
+  <tr><th>Месяц</th><th class="num">Поступления, руб.</th><th class="num">Платежи, руб.</th><th class="num">Чистый поток, руб.</th><th class="num">Остаток на конец, руб.</th></tr>
+  <tr class="total"><td>Остаток на начало прогноза</td><td></td><td></td><td></td><td class="num">{{ selected.start_balance|money }}</td></tr>
+  {% for row in selected.rows %}<tr><td>{{ row.label }}</td><td class="num">{{ row.inflow|money }}</td><td class="num">{{ row.outflow|money }}</td>
+    <td class="num {{ row.net|tone }}">{{ row.net|money }}</td><td class="num {{ row.closing|tone }}">{{ row.closing|money }}</td></tr>{% endfor %}
+</table></div>
+{% if selected.gaps %}<div class="alert bad">В сценарии «{{ selected.scenario.name }}» остаток уходит в минус в месяцах: {% for g in selected.gaps %}{{ g.label }}{% if not forloop.last %}, {% endif %}{% endfor %}. Нужно заранее предусмотреть источник покрытия.</div>{% endif %}
+{{ chart|json_script:"data-forecast" }}
+{% endif %}
+{% endblock %}
+{% block scripts %}{% if results %}<script src="{% static 'finance/js/chart.umd.js' %}"></script><script src="{% static 'finance/js/charts.js' %}"></script>{% endif %}{% endblock %}

@@ -1,0 +1,44 @@
+{% extends 'finance/base.html' %}{% load static finance_extras %}
+{% block title %}Обзор{% endblock %}
+{% block content %}
+<h1>Обзор денежных потоков</h1>
+{% if not data %}
+  <div class="alert">В системе пока нет фактических платежей. Загрузите данные или выполните команду <code>python manage.py seed_demo</code>.</div>
+{% else %}
+{% for a in alerts %}<div class="alert {{ a.level }}">{{ a.text }}</div>{% endfor %}
+<p class="note">Последний месяц с данными: {{ data.label }}. Суммы в рублях; графики — в миллионах рублей.</p>
+<div class="grid kpi">
+  <div class="card"><div class="kpi-label">Поступления за {{ data.label }}</div>
+    <div class="kpi-value">{{ data.kpi.inflow|money }}</div>
+    {% delta data.kpi.inflow data.kpi.inflow_prev as d %}<div class="kpi-note {{ d|tone }}">{{ d|percent }} к предыдущему месяцу</div></div>
+  <div class="card"><div class="kpi-label">Платежи за {{ data.label }}</div>
+    <div class="kpi-value">{{ data.kpi.outflow|money }}</div>
+    {% delta data.kpi.outflow data.kpi.outflow_prev as d2 %}<div class="kpi-note">{{ d2|percent }} к предыдущему месяцу</div></div>
+  <div class="card"><div class="kpi-label">Чистый денежный поток</div>
+    <div class="kpi-value {{ data.kpi.net|tone }}">{{ data.kpi.net|money }}</div><div class="kpi-note">за {{ data.label }}</div></div>
+  <div class="card"><div class="kpi-label">Остаток на конец месяца</div>
+    <div class="kpi-value">{{ data.kpi.balance|money }}</div><div class="kpi-note">по всем счетам</div></div>
+</div>
+<h2>Остатки по счетам</h2>
+<div class="table-wrap"><table>
+  <tr><th>Счёт</th><th>Банк</th><th class="num">Остаток, руб.</th></tr>
+  {% for b in balances %}<tr><td>{{ b.account.name }}</td><td>{{ b.account.bank_name|default:"—" }}</td><td class="num {{ b.balance|tone }}">{{ b.balance|money }}</td></tr>{% endfor %}
+</table></div>
+<h2>Динамика за 12 месяцев</h2>
+<div class="card"><div class="chart-box tall"><canvas id="chart-flow" role="img" aria-label="Поступления, платежи и остаток по месяцам"></canvas></div></div>
+<div class="grid two">
+  <section><h2>Структура платежей за квартал</h2><div class="card"><div class="chart-box"><canvas id="chart-structure" role="img" aria-label="Структура платежей"></canvas></div></div></section>
+  <section><h2>Чистый поток по видам деятельности</h2><div class="card"><div class="chart-box"><canvas id="chart-activity" role="img" aria-label="Чистый поток по видам деятельности"></canvas></div></div></section>
+</div>
+<div class="grid two">
+  <section><h2>Крупнейшие покупатели за квартал</h2><div class="table-wrap"><table>
+    <tr><th>Контрагент</th><th class="num">Поступило, руб.</th></tr>
+    {% for r in data.top_customers %}<tr><td><a href="{% url 'counterparty' r.id %}">{{ r.name }}</a></td><td class="num">{{ r.total|money }}</td></tr>{% endfor %}</table></div></section>
+  <section><h2>Крупнейшие поставщики за квартал</h2><div class="table-wrap"><table>
+    <tr><th>Контрагент</th><th class="num">Оплачено, руб.</th></tr>
+    {% for r in data.top_suppliers %}<tr><td><a href="{% url 'counterparty' r.id %}">{{ r.name }}</a></td><td class="num">{{ r.total|money }}</td></tr>{% endfor %}</table></div></section>
+</div>
+{{ chart|json_script:"data-flow" }}
+{% endif %}
+{% endblock %}
+{% block scripts %}{% if data %}<script src="{% static 'finance/js/chart.umd.js' %}"></script><script src="{% static 'finance/js/charts.js' %}"></script>{% endif %}{% endblock %}
