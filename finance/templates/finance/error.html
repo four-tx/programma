@@ -1,0 +1,7 @@
+{% extends 'finance/base.html' %}
+{% block title %}Ошибка {{ code }}{% endblock %}
+{% block content %}
+<h1>Ошибка {{ code }}</h1>
+<p>{{ text }}</p>
+<p><a class="btn" href="{% url 'home' %}">На главную</a></p>
+{% endblock %}
